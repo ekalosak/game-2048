@@ -14,7 +14,7 @@ class Move(IntEnum):
     RIGHT = auto()
 
 """ FUNCTIONS """
-def add_random(vs: dict[int, float], bd: np.ndarray):
+def add_random(bd: np.ndarray, vs: dict[int, float]):
     """ add a random value from <vs.keys> with probability <vs.values> to <bd>
     inplace; add to uniformly random empty spot; """
     val = np.random.choice(list(vs.keys()), p=list(vs.values()))
@@ -27,32 +27,40 @@ def add_random(vs: dict[int, float], bd: np.ndarray):
     )
     bd[loc] = val
 
+def get_valid_moves(bd) -> set[Move]:
+    """ valid moves are:
+    - if there's any empty spot
+    - if any neighbors are identical
+    """
+    # first empty spots
+    olocs = np.argwhere(bd == 0.)
+    for loc in olocs:
+        breakpoint()
+
 def apply_move(mv: Move, bd):
     """ apply the move to the board inplace """
-    for row in bd:
-        for elm in bd:
+    if not mv in get_valid_moves(bd):
+        raise ValueError(f"invalid move {mv} on board {bd}")
 
-def init():
+def init(bs=BOARD_SHAPE, ns=N_START, bap=BLOCK_ADD_PROBABILITIES):
     """ create a new board """
-    bd = np.zeros(BOARD_SHAPE)
-    for _ in range(N_START):
-        add_random(BLOCK_ADD_PROBABILITIES, bd)
+    bd = np.zeros(bs)
+    for _ in range(ns):
+        add_random(bd, bap)
     return bd
-
-def lose_condition(bd) -> bool:
-    """ return true if player lost """
-    return no_valid_moves(bd)
 
 def main():
     bd = init()
+    print("\nBoard:")
     print(bd)
-    for mv in Move:
+    vmvs = get_valid_moves(bd)
+    print("\nValid moves:")
+    for mv in vmvs:
         print(repr(mv))
     _mv = int(input("move: "))
     mv = Move(_mv)
-    bd = apply_move(mv)
+    apply_move(mv, bd)
     add_random(BLOCK_ADD_PROBABILITIES, bd)
-    lose_condition(bd)
 
 if __name__ == "__main__":
     main()
