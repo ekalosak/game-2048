@@ -34,12 +34,13 @@ def plot_graph(g):
     fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap))
 
 
-def print_graph(g):
-    h, w = [max(map(lambda x: x[i])) for i in [0, 1]]
+def to_numpy(g):
+    """only works for 2d grid"""
+    h, w = [max(map(lambda x: x[i] + 1, g.nodes)) for i in [0, 1]]
     bd = np.zeros((h, w))
     for p in g.nodes:
         bd[p] = g.nodes[p]["val"]
-    logger.debug(bd)
+    return bd
 
 
 def init(sz=(4, 4)) -> nx.MultiDiGraph:
@@ -54,19 +55,28 @@ def init(sz=(4, 4)) -> nx.MultiDiGraph:
         if nd[1] < sz[1] - 1:
             nd_ = (nd[0], nd[1] + 1)
             g.add_edge(nd, nd_, kind="right")
+    g.size = sz
     return g
 
 
 def game_over(g) -> bool:
-    ...
+    """if no 0s left and no neighbors share values"""
+    if any(g.nodes[p]["val"] == 0 for p in g.nodes):
+        return False
+    for ed in g.edges:
+        logger.debug(ed)
+        raise NotImplementedError
 
 
-def get_move():
-    ...
+def get_move() -> tuple[int, int]:
+    y = int(input("move y: "))
+    x = int(input("move x: "))
+    return (y, x)
 
 
 def apply_move(g, mv):
-    ...
+    if mv not in g.nodes:
+        raise ValueError(f"invalid move {mv}, board size {g.size}")
 
 
 def main(plot: bool = False):
@@ -74,7 +84,7 @@ def main(plot: bool = False):
     if plot:
         plot_graph(g)
         plt.show()
-    print_graph(g)
+    logger.debug("\n" + str(to_numpy(g)))
     while not game_over(g):
         mv = get_move()
         apply_move(g, mv)
