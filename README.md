@@ -10,3 +10,16 @@ python game2048/app.py
 
 
 ## Dockerfile doesn't work
+
+## Develop
+```
+conda env create -f environment.yml
+conda activate game-2048
+pre-commit install
+pre-commit run -a
+```
+
+## Test
+```
+pytest
+```
