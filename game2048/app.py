@@ -2,7 +2,6 @@ from enum import IntEnum, auto
 import numpy as np
 from loguru import logger
 
-""" CONSTANTS """
 N_START = 2  # number of blocks to start with
 BOARD_SHAPE = (4, 4)
 BLOCK_ADD_PROBABILITIES = {2: 0.9, 4: 0.1}
@@ -13,7 +12,6 @@ class Move(IntEnum):
     LEFT = auto()
     RIGHT = auto()
 
-""" FUNCTIONS """
 def add_random(bd: np.ndarray, vs: dict[int, float]):
     """ add a random value from <vs.keys> with probability <vs.values> to <bd>
     inplace; add to uniformly random empty spot; """
@@ -51,16 +49,19 @@ def init(bs=BOARD_SHAPE, ns=N_START, bap=BLOCK_ADD_PROBABILITIES):
 
 def main():
     bd = init()
-    print("\nBoard:")
-    print(bd)
-    vmvs = get_valid_moves(bd)
-    print("\nValid moves:")
-    for mv in vmvs:
-        print(repr(mv))
-    _mv = int(input("move: "))
-    mv = Move(_mv)
-    apply_move(mv, bd)
-    add_random(BLOCK_ADD_PROBABILITIES, bd)
+    while not game_over(bd):
+        print("\nScore: {bd.sum()}")
+        print("\nBoard:")
+        print(bd)
+        vmvs = get_valid_moves(bd)
+        print("\nValid moves:")
+        for mv in vmvs:
+            print(repr(mv))
+        _mv = int(input("move: "))
+        mv = Move(_mv)
+        apply_move(mv, bd)
+        add_random(BLOCK_ADD_PROBABILITIES, bd)
+    print(f"Game over! Final score: {bd.sum()}")
 
 if __name__ == "__main__":
     main()
