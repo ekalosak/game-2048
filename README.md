@@ -5,7 +5,7 @@
 ```
 conda env create -f environment.yml
 conda activate game-2048
-python game2048/app.py
+python game2048/graph.py
 ```
 
 

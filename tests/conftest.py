@@ -1,6 +1,6 @@
 import pytest
 
-from game2048.app import init
+from game2048.array import init
 
 
 @pytest.fixture

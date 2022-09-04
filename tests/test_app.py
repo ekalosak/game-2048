@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from loguru import logger
 
-from game2048.app import Move, add_random, apply_move, get_valid_moves, init
+from game2048.array import Move, add_random, apply_move, get_valid_moves, init
 
 
 @pytest.mark.parametrize("bs,ns,bap", [((1, 8), 2, {6: 1})])

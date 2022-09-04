@@ -10,6 +10,8 @@ dependencies:
   - tensorflow
   - pytest
   - loguru
+  - networkx
+  - typer
 
   - matplotlib
   - jupyter
