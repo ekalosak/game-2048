@@ -1,8 +1,8 @@
 import pytest
 
-from game2048.array import init
+from game2048.graph import init
 
 
 @pytest.fixture
-def bd():
-    return init()
+def g():
+    return init((3, 5))
