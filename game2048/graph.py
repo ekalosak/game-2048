@@ -76,20 +76,15 @@ def init(shape=(4, 4), init_f=default_initializer) -> nx.DiGraph:
     return g
 
 
-def out(g, nd):
-    breakpoint()
-    a = 1
-
-
 def game_over(g) -> bool:
     """if no 0s left and no neighbors share values"""
     if any(g.nodes[p]["val"] == 0 for p in g.nodes):
         return False
     for nd in g.nodes:
-        for nd_ in out(g, nd):
+        for nd_ in g[nd]:
             if g.nodes[nd]["val"] == g.nodes[nd_]["val"]:
-                return True
-    return False
+                return False
+    return True
 
 
 def get_move() -> str:
@@ -182,19 +177,15 @@ def apply_move(g, mv):
         update_path(g, end, mv)
 
 
-def get_random_index(bd):
-    ix = []
-    for sh in bd.shape:
-        i = np.random.choice(list(range(sh)))
-        ix.append(i)
-    return tuple(ix)
-
-
 def add_random(g):
-    bd = to_numpy(g)
+    """add a random element to the board, inplace"""
     prs = {2: 0.5, 4: 0.5}
     val = np.random.choice(list(prs.keys()))
-    ix = get_random_index(bd)
+    bd = to_numpy(g)
+    ixs = np.argwhere(bd == 0)
+    ix = ixs[np.random.randint(ixs.shape[0]), :]
+    ix = tuple(ix)
+    g.nodes[ix]["val"] = val
 
 
 def main(height: int = 4, width: int = 4):
@@ -205,15 +196,16 @@ def main(height: int = 4, width: int = 4):
         logger.debug(f"mv={mv}")
         if mv == "quit":
             raise typer.Exit()
-        if mv == "plot":
+        elif mv == "plot":
             logger.debug("opening plot")
             plot_graph(g)
             plt.show()
             plt.close()
             logger.debug("plot closed")
             continue
-        apply_move(g, mv)
-        add_random(g)
+        else:
+            apply_move(g, mv)
+            add_random(g)
 
 
 class Board:

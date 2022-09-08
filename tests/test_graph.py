@@ -4,6 +4,9 @@ import pytest
 
 from game2048.graph import (
     Board,
+    add_random,
+    apply_move,
+    game_over,
     get_path_ends,
     has_incoming,
     has_outgoing,
@@ -45,7 +48,6 @@ def test_update_path():
     print(bd)
     assert g.nodes[(1, 1)]["val"] == 1, "topmost not moved down"
     assert g.nodes[(2, 1)]["val"] == 2, "value not accumulated down"
-    # TODO contiune
 
 
 def test_has_incoming():
@@ -78,6 +80,50 @@ def test_get_path_ends():
     expd = [(2, 0), (2, 1), (2, 2)]
     assert set(ends) == set(expd)
     assert len(ends) == len(ends)
+
+
+def test_game_over():
+    g = init((3, 3))
+    assert not game_over(g)
+    g = init((3, 3), lambda y, x: x + y + 1)
+    assert game_over(g)
+
+
+def test_apply_move_horiz_down():
+    """check that a horiz row of 1s is moved down to the bottom row"""
+    g = init((3, 3), lambda y, x: 1 if y == 0 else 0)
+    for pos in [(0, 0), (0, 1), (0, 2)]:
+        assert g.nodes[pos]["val"] == 1, "test error in intialization"
+    for pos in [(2, 0), (2, 1), (2, 2)]:
+        assert g.nodes[pos]["val"] == 0, "test error in intialization"
+    apply_move(g, "down")
+    for pos in [(0, 0), (0, 1), (0, 2)]:
+        assert g.nodes[pos]["val"] == 0, "center row of 1s wasn't replaced with 0s"
+    for pos in [(2, 0), (2, 1), (2, 2)]:
+        assert g.nodes[pos]["val"] == 1, "bottom row of 0s wasn't replaced with 1s"
+
+
+def test_apply_move_vert_down():
+    """check that a vert column of 1s is aggregated down"""
+    g = init((3, 3), lambda y, x: 1 if x == 0 else 0)
+    for pos in [(0, 0), (1, 0), (2, 0)]:
+        assert g.nodes[pos]["val"] == 1, "test error in intialization"
+    apply_move(g, "down")
+    assert g.nodes[(0, 0)]["val"] == 0, "top spot not vacated"
+    assert g.nodes[(1, 0)]["val"] == 1, "top element not moved to center spot"
+    assert (
+        g.nodes[(2, 0)]["val"] == 2
+    ), "middle and bottom elements not merged in bottom spot"
+
+
+def test_add_random():
+    g = init((3, 3))
+    bd = to_numpy(g)
+    assert (bd == 0).all(), "test error in initialization"
+    add_random(g)
+    bd = to_numpy(g)
+    assert 2 in bd or 4 in bd, "didn't add expected element"
+    assert (bd != 0).sum() == 1, "added more than one piece to board"
 
 
 @pytest.mark.slow

@@ -23,3 +23,8 @@ pre-commit run -a
 ```
 pytest --cov=game2048 tests/
 ```
+
+### profile
+```
+pytest --cov=game2048 --cov-report=html tests/
+```
