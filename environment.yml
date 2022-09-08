@@ -9,6 +9,14 @@ dependencies:
   - gym
   - tensorflow
   - pytest
+  - pytest-cov
   - loguru
   - networkx
   - typer
+
+  - matplotlib
+  - jupyter
+  - conda-lock
+  - black
+  - pre-commit
+  - ipython

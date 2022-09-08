@@ -21,5 +21,5 @@ pre-commit run -a
 
 ## Test
 ```
-pytest
+pytest --cov=game2048 tests/
 ```
