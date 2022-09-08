@@ -37,11 +37,10 @@ def test_update_path():
 
     g = init((3, 3), init_f)
     bd = to_numpy(g)
-    for i in range(3):
-        assert bd[(i, 1)] == 1
+    assert (bd[:, 1] == 1).all(), "test configuration error"
 
     print("before update")
-    print(to_numpy(g))
+    print(bd)
     update_path(g, (2, 1), "down")
     print("after update")
     print(to_numpy(g))

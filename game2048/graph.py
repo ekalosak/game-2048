@@ -37,7 +37,6 @@ def plot_graph(g):
         edge_color=[get_edge_color(g, ed) for ed in g.edges],
         connectionstyle="arc3,rad=0.2",
     )
-    # nx.draw_networkx_edge_labels for MultiDiGraph not supported; colors are enough for now
     fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap))
 
 
