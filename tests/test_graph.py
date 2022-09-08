@@ -42,10 +42,10 @@ def test_update_path():
         assert bd[(i, 1)] == 1
 
     print("before update")
-    print(bd)
+    print(to_numpy(g))
     update_path(g, (2, 1), "down")
     print("after update")
-    print(bd)
+    print(to_numpy(g))
     assert g.nodes[(1, 1)]["val"] == 1, "topmost not moved down"
     assert g.nodes[(2, 1)]["val"] == 2, "value not accumulated down"
 
@@ -89,6 +89,16 @@ def test_game_over():
     assert game_over(g)
 
 
+def test_add_random():
+    g = init((3, 3))
+    bd = to_numpy(g)
+    assert (bd == 0).all(), "test error in initialization"
+    add_random(g)
+    bd = to_numpy(g)
+    assert 2 in bd or 4 in bd, "didn't add expected element"
+    assert (bd != 0).sum() == 1, "added more than one piece to board"
+
+
 def test_apply_move_horiz_down():
     """check that a horiz row of 1s is moved down to the bottom row"""
     g = init((3, 3), lambda y, x: 1 if y == 0 else 0)
@@ -116,14 +126,54 @@ def test_apply_move_vert_down():
     ), "middle and bottom elements not merged in bottom spot"
 
 
-def test_add_random():
-    g = init((3, 3))
+def shorthand(sh: str) -> np.ndarray:
+    rows = [a.strip() for a in sh.split("\n") if a.strip().isnumeric()]
+    assert all([len(row) == len(rows[0]) for row in rows]), "rows have different sizes"
+    shape = (len(rows), len(rows[0]))
+    x = np.empty(shape)
+    for i, row in enumerate(rows):
+        assert isinstance(row, str)
+        x[i, :] = [int(c) for c in row]
+    return x
+
+
+def test_apply_move_complex_board():
+    # fmt: off
+    _bd0 = """
+    012
+    000
+    111
+    """
+    _bd1 = """
+    000
+    002
+    121
+    """
+    # fmt: on
+    bd0 = shorthand(_bd0)
+    bd1 = shorthand(_bd1)
+    assert bd0.shape == bd1.shape, "test misconfiguration"
+
+    def init_f(y, x):
+        return bd0[(y, x)]
+        # if (y, x) in [(2, 0), (2, 1), (2, 2), (0, 1)]:
+        #     return 1
+        # elif (y, x) == (0, 2):
+        #     return 2
+        # else:
+        #     return 0
+
+    g = init((3, 3), init_f)
+    apply_move(g, "down")
     bd = to_numpy(g)
-    assert (bd == 0).all(), "test error in initialization"
-    add_random(g)
-    bd = to_numpy(g)
-    assert 2 in bd or 4 in bd, "didn't add expected element"
-    assert (bd != 0).sum() == 1, "added more than one piece to board"
+    assert bd.shape == bd1.shape
+    assert (bd == bd1).all()
+    # for x in range(2):
+    #     assert g.nodes[(0, x)]["val"] == 0, "top row not vacated"
+    # for pos in [(1, 0), (1, 1)]:
+    #     assert g.nodes[pos]["val"] == 0
+    # assert g.nodes[(1, 2)] == 2
+    # assert g.nodes[(1, 0)]["val"] == 1
 
 
 @pytest.mark.slow

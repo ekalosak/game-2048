@@ -143,32 +143,21 @@ def update_path(g, nd, mv):
     logger.debug(f"nd={nd}, mv={mv}, path={path}")
     if len(path) == 1:
         return
-    if g.nodes[nd]["val"] == 0:
-        logger.debug("updating path from empty node")
-        for nd_ in path[1:]:
-            if g.nodes[nd_]["val"] != 0:
-                logger.debug(f"pulling {nd_} {mv} to {nd}")
-                g.nodes[nd]["val"] = g.nodes[nd_]["val"]
-                g.nodes[nd_]["val"] = 0
-                update_path(g, nd_, mv)
-    else:
-        logger.debug("updating path from occupied node")
-        for nd_ in path[1:]:
-            if g.nodes[nd_]["val"] != 0:
-                logger.debug(f"first nonempty node: {nd_}")
-                if g.nodes[nd_]["val"] == g.nodes[nd]["val"]:
-                    logger.debug(f"merging {nd_} {mv} to {nd}")
-                    print(to_numpy(g))
-                    g.nodes[nd_]["val"] = 0
-                    g.nodes[nd]["val"] = 2 * g.nodes[nd]["val"]
-                    print(to_numpy(g))
-                else:
-                    logger.debug(f"pulling {nd_} {mv} to {nd}")
-                    # TODO modify nd_
-                    breakpoint()
-                    g.nodes[nd]["val"] = g.nodes[nd_]["val"]
-                    g.nodes[nd_]["val"] = 0
-                update_path(g, nd_, mv)
+    for nd1 in filter(lambda x: g.nodes[x]["val"] != 0, path[1:]):
+        if g.nodes[nd]["val"] == 0:
+            g.nodes[nd]["val"] = g.nodes[nd1]["val"]
+            g.nodes[nd1]["val"] = 0
+            update_path(g, path[1], mv)
+            return
+        elif g.nodes[nd]["val"] == g.nodes[nd1]["val"]:
+            g.nodes[nd1]["val"] = 0
+            g.nodes[nd]["val"] = 2 * g.nodes[nd]["val"]
+            update_path(g, path[1], mv)
+            return
+        else:
+            g.nodes[path[1]]["val"] = g.nodes[nd1]["val"]
+            update_path(g, path[2], mv)
+            return
 
 
 def apply_move(g, mv):
@@ -188,26 +177,6 @@ def add_random(g):
     g.nodes[ix]["val"] = val
 
 
-def main(height: int = 4, width: int = 4):
-    g = init((height, width))
-    while not game_over(g):
-        logger.debug("\n" + str(to_numpy(g)))
-        mv = get_move()
-        logger.debug(f"mv={mv}")
-        if mv == "quit":
-            raise typer.Exit()
-        elif mv == "plot":
-            logger.debug("opening plot")
-            plot_graph(g)
-            plt.show()
-            plt.close()
-            logger.debug("plot closed")
-            continue
-        else:
-            apply_move(g, mv)
-            add_random(g)
-
-
 class Board:
     """2d Euclidean grid board"""
 
@@ -223,9 +192,40 @@ class Board:
     def apply_move(self, mv):
         apply_move(self.g, mv)
 
+    def game_over(self):
+        return game_over(self.g)
+
+    def add_random(self):
+        add_random(self.g)
+
     @property
     def arr(self):
         return to_numpy(self.g)
+
+    @property
+    def score(self):
+        return self.arr.sum()
+
+
+def main(height: int = 4, width: int = 4):
+    b = Board((height, width))
+    while not b.game_over():
+        logger.info(b)
+        mv = get_move()
+        logger.debug(f"mv={mv}")
+        if mv == "quit":
+            raise typer.Exit()
+        elif mv == "plot":
+            logger.debug("opening plot")
+            plot_graph(b.g)
+            plt.show()
+            plt.close()
+            logger.debug("plot closed")
+            continue
+        else:
+            b.apply_move(mv)
+            b.add_random()
+    logger.info(f"game over, final score: {b.score}")
 
 
 if __name__ == "__main__":
