@@ -1,13 +1,9 @@
-from dataclasses import dataclass
-from typing import Optional
-
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import typer
 from loguru import logger
-from pydantic import BaseModel
 
 
 def get_edge_color(g, ed):
@@ -58,27 +54,31 @@ def default_initializer(x: int, y: int) -> float:
     return 0
 
 
-def init(sz=(4, 4), init_f=default_initializer) -> nx.DiGraph:
-    """initialize a grid graph with directional arrows"""
-    logger.debug(f"sz={sz}")
-    w, h = sz
+def init(shape=(4, 4), init_f=default_initializer) -> nx.DiGraph:
+    """initialize a grid graph with directional arrows.
+    nodes are tuples of indices, indexed row-first for 2D Euclidean Boards
+    (0, 0) is upper left corner
+    """
     g = nx.DiGraph()
-    for x in range(w):
-        for y in range(h):
-            v = init_f(x, y)
-            g.add_node((x, y), val=v)
+    for y in range(shape[0]):
+        for x in range(shape[1]):
+            v = init_f(y, x)
+            g.add_node((y, x), val=v)
     for nd in g.nodes:
-        x, y = nd
-        if x < w - 1:
-            nd_ = (x + 1, y)
-            g.add_edge(nd, nd_, kind="up")
-            g.add_edge(nd_, nd, kind="down")
-        if y < h - 1:
-            nd_ = (x, y + 1)
+        if nd[0] < shape[0] - 1:
+            nd_ = (nd[0] + 1, nd[1])
+            g.add_edge(nd, nd_, kind="down")
+            g.add_edge(nd_, nd, kind="up")
+        if nd[1] < shape[1] - 1:
+            nd_ = (nd[0], nd[1] + 1)
             g.add_edge(nd, nd_, kind="right")
             g.add_edge(nd_, nd, kind="left")
-    g.size = sz
     return g
+
+
+def out(g, nd):
+    breakpoint()
+    a = 1
 
 
 def game_over(g) -> bool:
@@ -86,9 +86,8 @@ def game_over(g) -> bool:
     if any(g.nodes[p]["val"] == 0 for p in g.nodes):
         return False
     for nd in g.nodes:
-        logger.debug(ed)
         for nd_ in out(g, nd):
-            if g.nodes[nd]['val'] == g.nodes[nd_]['val']:
+            if g.nodes[nd]["val"] == g.nodes[nd_]["val"]:
                 return True
     return False
 
@@ -146,11 +145,10 @@ def get_path_from(g, nd, mv):
 def update_path(g, nd, mv):
     """look up the <mv> path from <nd> and update according to game logic; update <g> inplace"""
     path = get_path_from(g, nd, mv)
-    val = g.nodes[nd]["val"]
     logger.debug(f"nd={nd}, mv={mv}, path={path}")
     if len(path) == 1:
         return
-    if val == 0:
+    if g.nodes[nd]["val"] == 0:
         logger.debug("updating path from empty node")
         for nd_ in path[1:]:
             if g.nodes[nd_]["val"] != 0:
@@ -162,13 +160,19 @@ def update_path(g, nd, mv):
         logger.debug("updating path from occupied node")
         for nd_ in path[1:]:
             if g.nodes[nd_]["val"] != 0:
-                if g.nodes[nd_]["val"] == val:
-                    # TODO merge at nd, update path remainder
-                    logger.debug(f"merging {nd_} {mv} to {nd}: {val_} -> {2*val_}")
+                logger.debug(f"first nonempty node: {nd_}")
+                if g.nodes[nd_]["val"] == g.nodes[nd]["val"]:
+                    logger.debug(f"merging {nd_} {mv} to {nd}")
+                    print(to_numpy(g))
+                    g.nodes[nd_]["val"] = 0
+                    g.nodes[nd]["val"] = 2 * g.nodes[nd]["val"]
+                    print(to_numpy(g))
                 else:
                     logger.debug(f"pulling {nd_} {mv} to {nd}")
-                g.nodes[nd]["val"] = g.nodes[nd_]["val"]
-                g.nodes[nd_]["val"] = 0
+                    # TODO modify nd_
+                    breakpoint()
+                    g.nodes[nd]["val"] = g.nodes[nd_]["val"]
+                    g.nodes[nd_]["val"] = 0
                 update_path(g, nd_, mv)
 
 
@@ -178,8 +182,19 @@ def apply_move(g, mv):
         update_path(g, end, mv)
 
 
+def get_random_index(bd):
+    ix = []
+    for sh in bd.shape:
+        i = np.random.choice(list(range(sh)))
+        ix.append(i)
+    return tuple(ix)
+
+
 def add_random(g):
-    raise NotImplementedError
+    bd = to_numpy(g)
+    prs = {2: 0.5, 4: 0.5}
+    val = np.random.choice(list(prs.keys()))
+    ix = get_random_index(bd)
 
 
 def main(height: int = 4, width: int = 4):
@@ -206,19 +221,19 @@ class Board:
 
     def __init__(self, size=(4, 4)):
         self.size = size
-        self._g = init(size)
-        add_random(self._g)
-        add_random(self._g)
+        self.g = init(size)
+        add_random(self.g)
+        add_random(self.g)
 
     def __str__(self):
-        return f"Board:\n{sef.arr}"
+        return f"Board:\n{self.arr}"
 
     def apply_move(self, mv):
-        apply_move(self._g, mv)
+        apply_move(self.g, mv)
 
     @property
     def arr(self):
-        return to_numpy(self._g)
+        return to_numpy(self.g)
 
 
 if __name__ == "__main__":
