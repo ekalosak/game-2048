@@ -156,6 +156,7 @@ def update_path(g, nd, mv):
             return
         else:
             g.nodes[path[1]]["val"] = g.nodes[nd1]["val"]
+            g.nodes[nd1]["val"] = 0
             update_path(g, path[2], mv)
             return
 

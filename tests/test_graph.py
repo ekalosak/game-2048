@@ -1,6 +1,5 @@
 import networkx as nx
 import numpy as np
-import pytest
 
 from game2048.graph import (
     Board,
@@ -150,33 +149,19 @@ def test_apply_move_complex_board():
     121
     """
     # fmt: on
-    bd0 = shorthand(_bd0)
-    bd1 = shorthand(_bd1)
-    assert bd0.shape == bd1.shape, "test misconfiguration"
+    bd0i = shorthand(_bd0)
+    bd1i = shorthand(_bd1)
+    assert bd0i.shape == bd1i.shape, "test misconfiguration"
 
-    def init_f(y, x):
-        return bd0[(y, x)]
-        # if (y, x) in [(2, 0), (2, 1), (2, 2), (0, 1)]:
-        #     return 1
-        # elif (y, x) == (0, 2):
-        #     return 2
-        # else:
-        #     return 0
-
-    g = init((3, 3), init_f)
+    g = init((3, 3), lambda y, x: bd0i[(y, x)])
+    bd0o = to_numpy(g)
+    assert (bd0i == bd0o).all(), "bug in init or to_numpy"
     apply_move(g, "down")
-    bd = to_numpy(g)
-    assert bd.shape == bd1.shape
-    assert (bd == bd1).all()
-    # for x in range(2):
-    #     assert g.nodes[(0, x)]["val"] == 0, "top row not vacated"
-    # for pos in [(1, 0), (1, 1)]:
-    #     assert g.nodes[pos]["val"] == 0
-    # assert g.nodes[(1, 2)] == 2
-    # assert g.nodes[(1, 0)]["val"] == 1
+    bd1o = to_numpy(g)
+    assert bd0o.shape == bd1o.shape
+    assert (bd1i == bd1o).all(), "board after move does not match expected result"
 
 
-@pytest.mark.slow
 def test_board():
     bd = Board()
     # test properties
