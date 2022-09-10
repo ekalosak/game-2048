@@ -139,30 +139,40 @@ def get_path_from(g, nd, mv):
 def update_path(g, nd, mv):
     """look up the <mv> path from <nd> and update according to game logic; update <g> inplace"""
     path = get_path_from(g, nd, mv)
-    logger.debug(f"nd={nd}, mv={mv}, path={path}")
+    bd0 = to_numpy(g)
+    logger.debug(f"bd0\n{bd0}")
     if len(path) == 1:
+        logger.debug("recursion end case")
         return
-    for nd1 in filter(lambda x: g.nodes[x]["val"] != 0, path[1:]):
-        if g.nodes[nd]["val"] == 0:
-            g.nodes[nd]["val"] = g.nodes[nd1]["val"]
-            g.nodes[nd1]["val"] = 0
-            update_path(g, path[1], mv)
-            return
-        elif g.nodes[nd]["val"] == g.nodes[nd1]["val"]:
-            g.nodes[nd1]["val"] = 0
-            g.nodes[nd]["val"] = 2 * g.nodes[nd]["val"]
-            update_path(g, path[1], mv)
-            return
-        else:
-            g.nodes[path[1]]["val"] = g.nodes[nd1]["val"]
-            g.nodes[nd1]["val"] = 0
-            update_path(g, path[2], mv)
-            return
+    filt = list(filter(lambda x: g.nodes[x]["val"] != 0, path[1:]))
+    if len(filt) == 0:
+        logger.debug(f"no more nonempty nodes in {path}")
+        return
+    else:
+        nd1 = filt[0]
+    if g.nodes[nd]["val"] == 0:
+        logger.debug(f"{nd} is empty")
+        g.nodes[nd]["val"] = g.nodes[nd1]["val"]
+        g.nodes[nd1]["val"] = 0
+    elif g.nodes[nd]["val"] == g.nodes[nd1]["val"]:
+        logger.debug(f"{nd} matches {nd1}")
+        g.nodes[nd]["val"] = g.nodes[nd1]["val"]
+        g.nodes[nd1]["val"] = 0
+        g.nodes[nd]["val"] = 2 * g.nodes[nd]["val"]
+    elif g.nodes[nd]["val"] != g.nodes[nd1]["val"]:
+        logger.debug(f"{nd} does not match {nd1}")
+    else:
+        assert 0, "unexpected case"
+    bd1 = to_numpy(g)
+    logger.debug(f"bd1\n{bd1}")
+    update_path(g, path[1], mv)
 
 
 def apply_move(g, mv):
     ends = get_path_ends(g, mv)
+    logger.debug(f"{mv},ends={ends}")
     for end in ends:
+        logger.debug(f"starting update_path at end={end}, {mv}")
         update_path(g, end, mv)
 
 

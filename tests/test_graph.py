@@ -1,5 +1,7 @@
 import networkx as nx
 import numpy as np
+import pytest
+from loguru import logger
 
 from game2048.graph import (
     Board,
@@ -32,18 +34,10 @@ def test_init_and_to_numpy():
 
 
 def test_update_path():
-    def init_f(y, x):
-        return 1 if x == 1 else 0
-
-    g = init((3, 3), init_f)
+    g = init((3, 3), lambda y, x: 1 if x == 1 else 0)
     bd = to_numpy(g)
     assert (bd[:, 1] == 1).all(), "test configuration error"
-
-    print("before update")
-    print(bd)
     update_path(g, (2, 1), "down")
-    print("after update")
-    print(to_numpy(g))
     assert g.nodes[(1, 1)]["val"] == 1, "topmost not moved down"
     assert g.nodes[(2, 1)]["val"] == 2, "value not accumulated down"
 
@@ -135,30 +129,90 @@ def shorthand(sh: str) -> np.ndarray:
     return x
 
 
-def test_apply_move_complex_board():
-    # fmt: off
-    _bd0 = """
-    012
-    000
-    111
-    """
-    _bd1 = """
-    000
-    002
-    121
-    """
-    # fmt: on
-    bd0i = shorthand(_bd0)
-    bd1i = shorthand(_bd1)
+# fmt: off
+@pytest.mark.parametrize('str0,str1,mv', [
+    (
+        """
+        012
+        000
+        111
+        """,
+        """
+        000
+        002
+        121
+        """,
+        'down'
+    ), (
+        """
+        1101
+        1010
+        1011
+        0100
+        """,
+        """
+        2100
+        2000
+        2100
+        1000
+        """,
+        'left'
+    ), (
+        """
+        0000
+        0004
+        0004
+        0122
+        """,
+        """
+        0000
+        0000
+        0008
+        0122
+        """,
+        'down'
+    ), (
+        """
+        0000
+        0004
+        0004
+        0122
+        """,
+        """
+        0018
+        0004
+        0000
+        0000
+        """,
+        'down,right,up'
+    )
+])
+# fmt: on
+def test_apply_move_complex_board(str0, str1, mv):
+    bd0i = shorthand(str0)
+    bd1i = shorthand(str1)
     assert bd0i.shape == bd1i.shape, "test misconfiguration"
 
-    g = init((3, 3), lambda y, x: bd0i[(y, x)])
+    g = init(bd0i.shape, lambda y, x: bd0i[(y, x)])
     bd0o = to_numpy(g)
     assert (bd0i == bd0o).all(), "bug in init or to_numpy"
-    apply_move(g, "down")
-    bd1o = to_numpy(g)
+    for i, m in enumerate(mv.split(",")):
+        logger.debug(f"applying {i}:{m} from {mv}")
+        apply_move(g, m)
+        bd1o = to_numpy(g)
+        logger.debug(f"\n{bd1o}")
     assert bd0o.shape == bd1o.shape
     assert (bd1i == bd1o).all(), "board after move does not match expected result"
+    logger.info(
+        "\n".join(
+            [
+                f"\ninput before:\n{bd0i}",
+                f"input after:\n{bd1i}",
+                f"output before:\n{bd0i}",
+                f"input after:\n{bd1i}",
+            ]
+        )
+    )
 
 
 def test_board():
