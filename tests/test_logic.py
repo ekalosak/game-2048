@@ -3,8 +3,7 @@ import numpy as np
 import pytest
 from loguru import logger
 
-from game2048.graph import (
-    Board,
+from game2048.logic import (
     add_random,
     apply_move,
     game_over,
@@ -213,11 +212,3 @@ def test_apply_move_complex_board(str0, str1, mv):
             ]
         )
     )
-
-
-def test_board():
-    bd = Board()
-    # test properties
-    assert isinstance(bd.g, nx.DiGraph)
-    assert isinstance(bd.arr, np.ndarray)
-    # TODO test state update

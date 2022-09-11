@@ -1,6 +1,6 @@
 import pytest
 
-from game2048.graph import init
+from game2048.logic import init
 
 
 @pytest.fixture

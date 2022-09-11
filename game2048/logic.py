@@ -1,3 +1,13 @@
+"""
+This source implements the game logic for 2D Euclidean 2048 of arbitrary width and height.
+It implements a REPL game loop when executed from the commandline.
+
+Usage:
+```sh
+conda activate game-2048
+python game2048/logic.py
+```
+"""
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -15,7 +25,8 @@ def get_edge_color(g, ed):
 def plot_graph(g):
     pos = {p: (p[1], p[0]) for p in g.nodes}
     cmap = mpl.cm.get_cmap("terrain_r")
-    norm = plt.Normalize(0, 4096)
+    mx = to_numpy(g).max()
+    norm = plt.Normalize(0, mx)
     fig, ax = plt.subplots(1)
     nx.draw_networkx_nodes(
         g,
@@ -23,7 +34,7 @@ def plot_graph(g):
         ax=ax,
         cmap=cmap,
         node_color=[g.nodes[nd]["val"] for nd in g.nodes],
-        vmax=4096,
+        vmax=mx,
         vmin=0,
     )
     nx.draw_networkx_labels(
@@ -53,6 +64,7 @@ def default_initializer(x: int, y: int) -> float:
     return 0
 
 
+# NOTE this is the GraphConstructor for 2d Euclidean Board
 def init(shape=(4, 4), init_f=default_initializer) -> nx.DiGraph:
     """initialize a grid graph with directional arrows.
     nodes are tuples of indices, indexed row-first for 2D Euclidean Boards
@@ -187,55 +199,28 @@ def add_random(g):
     g.nodes[ix]["val"] = val
 
 
-class Board:
-    """2d Euclidean grid board"""
-
-    def __init__(self, size=(4, 4)):
-        self.size = size
-        self.g = init(size)
-        add_random(self.g)
-        add_random(self.g)
-
-    def __str__(self):
-        return f"Board:\n{self.arr}"
-
-    def apply_move(self, mv):
-        apply_move(self.g, mv)
-
-    def game_over(self):
-        return game_over(self.g)
-
-    def add_random(self):
-        add_random(self.g)
-
-    @property
-    def arr(self):
-        return to_numpy(self.g)
-
-    @property
-    def score(self):
-        return self.arr.sum()
-
-
 def main(height: int = 4, width: int = 4):
-    b = Board((height, width))
-    while not b.game_over():
-        logger.info(b)
+    # TODO implement 'undo=z'
+    g = init((height, width))
+    add_random(g)
+    add_random(g)
+    while not game_over(g):
+        logger.info(f"\n{to_numpy(g)}")
         mv = get_move()
         logger.debug(f"mv={mv}")
         if mv == "quit":
             raise typer.Exit()
         elif mv == "plot":
             logger.debug("opening plot")
-            plot_graph(b.g)
+            plot_graph(g)
             plt.show()
             plt.close()
             logger.debug("plot closed")
             continue
         else:
-            b.apply_move(mv)
-            b.add_random()
-    logger.info(f"game over, final score: {b.score}")
+            apply_move(g, mv)
+            add_random(g)
+    logger.info(f"game over, final score: {to_numpy(g).sum()}")
 
 
 if __name__ == "__main__":
