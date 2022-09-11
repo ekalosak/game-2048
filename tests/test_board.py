@@ -7,6 +7,7 @@ from game2048.board import Board
 
 
 def test_board():
+    """small test because most logic is in logic.py"""
     bd = Board()
     # test properties
     assert isinstance(bd.g, nx.DiGraph)
