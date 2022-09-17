@@ -13,7 +13,6 @@ dependencies:
   - loguru
   - networkx
   - typer
-  # if you need pygbag or pygame use pip
 
   - matplotlib
   - jupyter

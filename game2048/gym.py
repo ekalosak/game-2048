@@ -14,7 +14,7 @@ class E2DGraphEnv(gym.Env):
     metadata = {"render_modes": ["ansi"], "render_fps": 4}
 
     def render(self) -> str:
-        ...
+        return str(self.board.arr)
 
     def step(self) -> str:
         ...

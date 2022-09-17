@@ -5,6 +5,9 @@ The Board is used to
         - GraphConstructor[A] takes Config[A]
     - application of high level game logic
     - and state
+Not all boards implement ascii out or numpy out.
+    - no graph -> numpy yet (could concat A and X)
+    - to ascii is easy if ^ is provided
 """
 
 from pydantic import BaseModel
