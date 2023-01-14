@@ -1,5 +1,6 @@
 """ Wrap game logic, agent interface, and human interface. """
 import pprint
+import random
 import time
 
 import gymnasium as gym
@@ -7,6 +8,7 @@ import numpy as np
 from gymnasium import spaces
 from loguru import logger
 
+from . import logic
 from .board import Board
 
 
@@ -14,6 +16,7 @@ class G2048Env(gym.Env):
     metadata = {"render_modes": ["ansi"], "render_fps": 4}
 
     def __init__(self, g, render_mode=None):
+        self.score = 0.0
         self.board = Board(g)
         self.observation_space = spaces.Graph(
             node_space=spaces.Discrete(len(self.nodes)),
@@ -41,11 +44,10 @@ class G2048Env(gym.Env):
 
     def reset(self, seed=None):
         super().reset(seed=seed)
-        self.board = Board(self.board.size)
+        self.score = 0.0
+        self.board.reset()
         observation = self._get_obs()
         info = self._get_info()
-        if self.render_mode == "human":
-            self._render_frame()
         return observation, info
 
     @property
@@ -59,10 +61,6 @@ class G2048Env(gym.Env):
     @property
     def edges(self):
         return self.g.edges
-
-    @property
-    def score(self):
-        return self.g.score
 
     def _get_info(self) -> dict:
         return {"score": self.board.score, "game_over": self.board.game_over}
@@ -81,11 +79,13 @@ def main():
     logger.info("START")
     done = False
     sum_reward = 0.0
-    game = G2048Env(render_mode="human")
+    g = logic.init((4, 4))
+    game = G2048Env(g, render_mode="human")
     i = 0
     try:
         while 1:
-            action = game.get_action()
+            # action = input(f'0, 1, 2, 3')
+            action = random.sample(range(4), 1).pop()
             logger.debug(f"action={action}")
             obsv, reward, done, truncated, info = game.step(action)
             sum_reward += reward
@@ -93,7 +93,7 @@ def main():
                 logger.info(
                     f"reward={reward}\tsum={sum_reward}\n{pprint.pformat(info)}"
                 )
-            time.sleep(1.0 / rce.metadata["framerate"])
+            time.sleep(1.0 / game.metadata["render_fps"])
             i += 1
             if done:
                 logger.info(f"Done!\nfinal sum reward: {sum_reward}")

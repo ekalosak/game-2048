@@ -30,7 +30,6 @@ class Board:
         for _, _, k in g.edges(data=True):
             assert "kind" in k, "You need to initialize kind attr on graph"
             assert "pos" in k, "You need to initialize pos attr on graph"
-        self.g = g
         g = nx.convert_node_labels_to_integers(g)
         self.g = nx.MultiDiGraph(g)
 
