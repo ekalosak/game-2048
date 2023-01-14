@@ -1,18 +1,10 @@
 """
 This source implements the game logic for 2D Euclidean 2048 of arbitrary width and height.
-It implements a REPL game loop when executed from the commandline.
-
-Usage:
-```sh
-conda activate game-2048
-python game2048/logic.py
-```
 """
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
-import typer
 from loguru import logger
 
 
@@ -197,31 +189,3 @@ def add_random(g):
     ix = ixs[np.random.randint(ixs.shape[0]), :]
     ix = tuple(ix)
     g.nodes[ix]["val"] = val
-
-
-def main(height: int = 4, width: int = 4):
-    # TODO implement 'undo=z'
-    g = init((height, width))
-    add_random(g)
-    add_random(g)
-    while not game_over(g):
-        logger.info(f"\n{to_numpy(g)}")
-        mv = get_move()
-        logger.debug(f"mv={mv}")
-        if mv == "quit":
-            raise typer.Exit()
-        elif mv == "plot":
-            logger.debug("opening plot")
-            plot_graph(g)
-            plt.show()
-            plt.close()
-            logger.debug("plot closed")
-            continue
-        else:
-            apply_move(g, mv)
-            add_random(g)
-    logger.info(f"game over, final score: {to_numpy(g).sum()}")
-
-
-if __name__ == "__main__":
-    typer.run(main)

@@ -5,7 +5,9 @@ channels:
   - defaults
 dependencies:
   - python=3.9
+  - networkx
   - xorg-libx11  # lmao
+  - matplotlib  # 2D plotting
   - pyopengl  # anaconda
   - pytorch
   - gymnasium

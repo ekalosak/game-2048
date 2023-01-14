@@ -11,7 +11,6 @@ Not all boards implement ascii out or numpy out.
 """
 
 from game2048.logic import *
-from pydantic import BaseModel
 
 
 class Board:
