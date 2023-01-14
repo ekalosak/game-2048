@@ -1,4 +1,4 @@
-name: game-2048
+name: game2048
 channels:
   - defaults
   - conda-forge
@@ -13,6 +13,7 @@ dependencies:
   - loguru
   - networkx
   - typer
+  - nx3d
 
   - matplotlib
   - jupyter

@@ -9,14 +9,14 @@ python game2048/graph.py
 ```
 
 
-## Dockerfile doesn't work
-
 ## Develop
 ```
 conda env create -f environment.yml
 conda activate game-2048
 pre-commit install
 pre-commit run -a
+
+conda develop .  # installs game2048
 ```
 
 ## Test
