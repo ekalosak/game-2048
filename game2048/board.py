@@ -35,7 +35,6 @@ class Board:
 
     def _update_path(self, n, mv: str):
         """look up the <mv> path from <n> and update according to game logic; update <g> inplace"""
-        g = self.g
         path = self._path_from(n, mv)
         logger.debug(f"path={path}")
         if len(path) == 0:
@@ -44,21 +43,20 @@ class Board:
             return
         n1 = None
         for n in path[1:]:
-            if g.nodes[n]["val"] != 0:
+            if self.g.nodes[n]["val"] != 0:
                 n1 = n
                 break
         if n1 is None:
             return
-        v = g.nodes[n]["val"]
-        n1 = remainder[0]
-        v1 = g.nodes[n1]["val"]
-        if v == 0:  # current node is empty
-            g.nodes[n]["val"] = v1
-            g.nodes[n1]["val"] = 0
+        v = self.g.nodes[n]["val"]  # node at base of path
+        v1 = self.g.nodes[n1]["val"]  # next nonempty node
+        if v == 0:  # pathbase node is empty
+            self.g.nodes[n]["val"] = v1
+            self.g.nodes[n1]["val"] = 0
             self._update_path(n, mv)
-        elif v == v1:  # current node and next nonempty match
-            g.nodes[n]["val"] = 2 * v
-            g.nodes[n1]["val"] = 0
+        elif v == v1:  # pathbase node and next nonempty match
+            self.g.nodes[n]["val"] = 2 * v
+            self.g.nodes[n1]["val"] = 0
             self.score += 2 * v
             self._update_path(path[1], mv)
         else:  # nodes dont match
