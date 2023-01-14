@@ -1,8 +1,10 @@
+""" Wrap game logic, agent interface, and human interface. """
 import pprint
 import time
 
 import gymnasium as gym
 import numpy as np
+from gymnasium import spaces
 from loguru import logger
 
 from .board import Board
@@ -71,18 +73,18 @@ class G2048Env(gym.Env):
         return spaces.GraphInstance(nodes, edges, edge_links)
 
 
-if __name__ == "__main__":
+def main():
     """Play the game in human mode. Eyeball test it."""
     logger.info("START")
     done = False
     sum_reward = 0.0
-    rce = RubicksCubeEnv(render_mode="human")
+    game = G2048Env(render_mode="human")
     i = 0
     try:
         while 1:
-            action = rce.get_action()
+            action = game.get_action()
             logger.debug(f"action={action}")
-            obsv, reward, done, truncated, info = rce.step(action)
+            obsv, reward, done, truncated, info = game.step(action)
             sum_reward += reward
             if action is not None:
                 logger.info(
@@ -96,5 +98,9 @@ if __name__ == "__main__":
                 obsv, info = rce.reset()
                 logger.debug(f"initial observation:\n{pprint.pformat(obsv)}")
     finally:
-        rce.close()
+        game.close()
     logger.success("END")
+
+
+if __name__ == "__main__":
+    main()
