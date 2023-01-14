@@ -1,14 +1,17 @@
-# Install
+# Install dependencies
 conda env create
 
-# Activate
+# Activate virtualenv
 conda activate gtfe
 
-# Update
-Add package to environment.yml
-conda env update --file environment.yml --prune
+# Use game2048
+python -m game2048
 
-# Test
+# Update virtualenv
+conda install nx3d && \
+  conda env export > environment.yml
+
+# Test game2048
 Ensure installation and activate env.
 pip install -e .
 pytest
