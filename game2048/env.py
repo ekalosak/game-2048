@@ -74,16 +74,15 @@ class G2048Env(gym.Env):
         return spaces.GraphInstance(nodes, edges, edge_links)
 
 
-def main():
+def main(max_moves=100):
     """Play the game in human mode. Eyeball test it."""
     logger.info("START")
     done = False
     sum_reward = 0.0
     g = logic.init((4, 4))
     game = G2048Env(g, render_mode="human")
-    i = 0
     try:
-        while 1:
+        for i in range(max_moves):
             # action = input(f'0, 1, 2, 3')
             action = random.sample(range(4), 1).pop()
             logger.debug(f"action={action}")
@@ -94,11 +93,10 @@ def main():
                     f"reward={reward}\tsum={sum_reward}\n{pprint.pformat(info)}"
                 )
             time.sleep(1.0 / game.metadata["render_fps"])
-            i += 1
             if done:
                 logger.info(f"Done!\nfinal sum reward: {sum_reward}")
                 sum_reward = 0
-                obsv, info = rce.reset()
+                obsv, info = game.reset()
                 logger.debug(f"initial observation:\n{pprint.pformat(obsv)}")
     finally:
         game.close()
