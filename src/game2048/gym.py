@@ -1,23 +1,100 @@
-import gym
+import pprint
+import time
+
+import gymnasium as gym
 import numpy as np
-from gym import spaces
+from loguru import logger
 
 from .board import Board
 
 
-class E2DGraphEnv(gym.Env):
-    """Euclidean 2D environment
-    TODO
-    - spring layout
-    """
-
+class G2048Env(gym.Env):
     metadata = {"render_modes": ["ansi"], "render_fps": 4}
 
-    def render(self) -> str:
-        return str(self.board.arr)
+    def __init__(self, g, render_mode=None):
+        self.board = Board(g)
+        self.score = 0
+        self.observation_space = spaces.Graph(
+            node_space=spaces.Discrete(len(self.nodes)),
+            edge_space=spaces.Discrete(len(self.edges)),
+        )
+        self.moves = self.board.get_valid_moves()
+        self.action_space = spaces.Discrete(len(self.moves))
+        self._action_to_move = {i: mv for i, mv in enumerate(self.moves)}
+        self._move_to_action = {mv: i for i, mv in enumerate(self.moves)}
+        self.render_mode = render_mode
 
-    def step(self) -> str:
-        ...
+    def step(self, action) -> tuple[spaces.GraphInstance, float, bool, dict]:
+        move = self._action_to_move[action]
+        self.board.apply_move(move)
+        self.board.add_random()
+        if self.board.game_over:
+            reward = self.score
+        else:
+            reward = self.board.score - self.score
+            self.score = self.board.score
+        if self.render_mode == "ansii":
+            print("\nmove {i}:")
+            print(str(self.board.arr))
+        return self._get_obs(), reward, self.board.game_over, False, self._get_info()
 
-    def reset(self) -> str:
-        ...
+    def reset(self, seed=None):
+        super().reset(seed=seed)
+        self.board = Board(self.board.size)
+        observation = self._get_obs()
+        info = self._get_info()
+        if self.render_mode == "human":
+            self._render_frame()
+        return observation, info
+
+    @property
+    def g(self):
+        return self.board.g
+
+    @property
+    def nodes(self):
+        return self.g.nodes
+
+    @property
+    def edges(self):
+        return self.g.edges
+
+    def _get_info(self) -> dict:
+        return {"score": self.board.score, "game_over": self.board.game_over}
+
+    def _get_obs(self) -> spaces.GraphInstance:
+        nodes = np.array([self.nodes[n]["val"] for n in self.nodes])
+        edges = np.array(
+            [self._move_to_action[self.edges[e]["kind"]] for e in self.edges]
+        )
+        edge_links = np.array([(n0, n1) for n0, n1, _ in self.edges])
+        return spaces.GraphInstance(nodes, edges, edge_links)
+
+
+if __name__ == "__main__":
+    """Play the game in human mode. Eyeball test it."""
+    logger.info("START")
+    done = False
+    sum_reward = 0.0
+    rce = RubicksCubeEnv(render_mode="human")
+    i = 0
+    try:
+        while 1:
+            action = rce.get_action()
+            logger.debug(f"action={action}")
+            obsv, reward, done, truncated, info = rce.step(action)
+            sum_reward += reward
+            if action is not None:
+                logger.info(
+                    f"reward={reward}\tsum={sum_reward}\n{pprint.pformat(info)}"
+                )
+            time.sleep(1.0 / rce.metadata["framerate"])
+            i += 1
+            if done:
+                logger.info(f"Done!\nfinal sum reward: {sum_reward}")
+                sum_reward = 0
+                obsv, info = rce.reset()
+                logger.debug(f"initial observation:\n{pprint.pformat(obsv)}")
+    finally:
+        rce.close()
+    logger.success("END")
