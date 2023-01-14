@@ -1,8 +1,6 @@
 import networkx as nx
 import numpy as np
 import pytest
-from loguru import logger
-
 from game2048.logic import (
     add_random,
     apply_move,
@@ -14,6 +12,7 @@ from game2048.logic import (
     to_numpy,
     update_path,
 )
+from loguru import logger
 
 
 def test_init_and_to_numpy():

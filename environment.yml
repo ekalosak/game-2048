@@ -1,0 +1,14 @@
+name: gtfe
+channels:
+  - anaconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.9
+  - xorg-libx11  # lmao
+  - pyopengl  # anaconda
+  - pytorch
+  - gymnasium
+  - loguru
+  - pytest
+  - tensorboard

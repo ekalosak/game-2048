@@ -10,9 +10,8 @@ Not all boards implement ascii out or numpy out.
     - to ascii is easy if ^ is provided
 """
 
-from pydantic import BaseModel
-
 from game2048.logic import *
+from pydantic import BaseModel
 
 
 class Board:
