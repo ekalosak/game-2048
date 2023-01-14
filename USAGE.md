@@ -1,1 +1,5 @@
-#Install\nconda env create
+# Install
+conda env create
+
+# Activate
+conda activate gtfe
