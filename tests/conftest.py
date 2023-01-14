@@ -1,4 +1,5 @@
 import pytest
+
 from game2048.logic import init
 
 

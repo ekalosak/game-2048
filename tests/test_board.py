@@ -1,8 +1,9 @@
 import networkx as nx
 import numpy as np
 import pytest
-from game2048.board import Board
 from loguru import logger
+
+from game2048.board import Board
 
 
 def test_board():
