@@ -52,12 +52,11 @@ def to_numpy(g):
     return bd
 
 
-def default_initializer(x: int, y: int) -> float:
-    return 0
-
-
 # NOTE this is the GraphConstructor for 2d Euclidean Board
-def init(shape=(4, 4), init_f=default_initializer) -> nx.DiGraph:
+default_init_f = lambda y, x: 0.0
+
+
+def init(shape=(4, 4), init_f=default_init_f) -> nx.DiGraph:
     """initialize a grid graph with directional arrows.
     nodes are tuples of indices, indexed row-first for 2D Euclidean Boards
     (0, 0) is upper left corner
@@ -65,17 +64,16 @@ def init(shape=(4, 4), init_f=default_initializer) -> nx.DiGraph:
     g = nx.DiGraph()
     for y in range(shape[0]):
         for x in range(shape[1]):
-            v = init_f(y, x)
-            g.add_node((y, x), val=v)
+            g.add_node((y, x), val=init_f(y, x) if init_f else 0.0)
     for nd in g.nodes:
         if nd[0] < shape[0] - 1:
             nd_ = (nd[0] + 1, nd[1])
-            g.add_edge(nd, nd_, kind="down")
-            g.add_edge(nd_, nd, kind="up")
+            g.add_edge(nd, nd_, kind="down", pos=nd)
+            g.add_edge(nd_, nd, kind="up", pos=nd_)
         if nd[1] < shape[1] - 1:
             nd_ = (nd[0], nd[1] + 1)
-            g.add_edge(nd, nd_, kind="right")
-            g.add_edge(nd_, nd, kind="left")
+            g.add_edge(nd, nd_, kind="right", pos=nd)
+            g.add_edge(nd_, nd, kind="left", pos=nd_)
     return g
 
 

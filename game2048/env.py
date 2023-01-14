@@ -15,12 +15,11 @@ class G2048Env(gym.Env):
 
     def __init__(self, g, render_mode=None):
         self.board = Board(g)
-        self.score = 0
         self.observation_space = spaces.Graph(
             node_space=spaces.Discrete(len(self.nodes)),
             edge_space=spaces.Discrete(len(self.edges)),
         )
-        self.moves = self.board.get_valid_moves()
+        self.moves = self.board.valid_moves
         self.action_space = spaces.Discrete(len(self.moves))
         self._action_to_move = {i: mv for i, mv in enumerate(self.moves)}
         self._move_to_action = {mv: i for i, mv in enumerate(self.moves)}
@@ -60,6 +59,10 @@ class G2048Env(gym.Env):
     @property
     def edges(self):
         return self.g.edges
+
+    @property
+    def score(self):
+        return self.g.score
 
     def _get_info(self) -> dict:
         return {"score": self.board.score, "game_over": self.board.game_over}

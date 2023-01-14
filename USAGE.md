@@ -8,7 +8,7 @@ conda activate gtfe
 python -m game2048
 
 # Update virtualenv
-conda install nx3d && \
+conda install <pkg> && \
   conda env export > environment.yml
 
 # Test game2048

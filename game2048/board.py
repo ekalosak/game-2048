@@ -8,7 +8,6 @@ from typing import Optional
 
 import networkx as nx
 import numpy as np
-import nx3d
 from loguru import logger
 
 EPS_DEGREES = 5
@@ -26,44 +25,22 @@ def get_opposite_move(mv):
 
 class Board:
     def __init__(self, g: nx.Graph):
+        self.score = 0.0
         self.prs = {2: 0.5, 4: 0.5}
-        nx3d.utils.init_pos(g)
+        for _, _, k in g.edges(data=True):
+            assert "kind" in k, "You need to initialize kind attr on graph"
+            assert "pos" in k, "You need to initialize pos attr on graph"
+        self.g = g
         g = nx.convert_node_labels_to_integers(g)
         self.g = nx.MultiDiGraph(g)
-
-        # TODO induce path kinds via inner product competition along 6dir
-        reverse_edges = []
-        for u, v, k in self.edges:
-            # which kind of path is u->v?
-            if x0 > x1:
-                kind = "left"
-            elif x0 < x1:
-                kind = "right"
-            elif y0 > y1:
-                kind = "up"
-            elif y0 < y1:
-                kind = "down"
-            else:
-                assert 0, "unexpected case"
-            n0, n1 = (x0, y0), (x1, y1)
-            logger.trace(f"n0={n0}\tn1={n1}\tkind={kind}")
-            g.edges[(n0, n1, nk)]["kind"] = kind
-            reverse_edges.append((n1, n0, nk + 1, {"kind": get_opposite_move(kind)}))
-        g.add_edges_from(reverse_edges)
-
-        for _ in range(n_init):
-            add_random(g)
-        update_labels(g)
-        return g
 
     def _update_path(self, n, mv: str):
         """look up the <mv> path from <n> and update according to game logic; update <g> inplace"""
         g = self.g
-        logger.trace(f"pos={pos}\ttype(pos)={type(pos)}")
         path = self._path_from(n, mv)
-        pos = g.nodes[n]["pos"]
+        logger.debug(f"path={path}")
         if len(path) == 0:
-            raise ValueError(f"no path of kind={mv} at pos={pos}")
+            raise ValueError(f"no path of kind={mv} at n={n}")
         elif len(path) == 1:  # current node is end of path
             return
         n1 = None
@@ -83,6 +60,7 @@ class Board:
         elif v == v1:  # current node and next nonempty match
             g.nodes[n]["val"] = 2 * v
             g.nodes[n1]["val"] = 0
+            self.score += 2 * v
             self._update_path(path[1], mv)
         else:  # nodes dont match
             self._update_path(path[1], mv)
@@ -124,11 +102,10 @@ class Board:
         return ends
 
     def _path_from(self, n, mv: str):
-        """get the <mv> path ending at <pos>"""
+        """get the <mv> path ending at node <n>"""
         g = self.g
         path = [n]
-        pos = g.nodes[n]["pos"]
-        logger.trace(f"pos={pos}\tnode={n}\tnodedata={g.nodes[n]}")
+        logger.trace(f"node={n}\tnodedata={g.nodes[n]}")
         for n0, n1, ek, ed in g.in_edges(n, keys=True, data=True):
             e = n0, n1, ek
             logger.trace(f"\tedge={e}\tedgedata={ed}")
@@ -165,7 +142,3 @@ class Board:
                     logger.trace("not game over, some nodes still have val == 0")
                     return False
         return True
-
-    @property
-    def score(self):
-        return self._score
