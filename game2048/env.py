@@ -12,6 +12,21 @@ from . import logic
 from .board import Board
 
 
+def to_numpy(bd):
+    mx = 0
+    my = 0
+    for _, d in bd.g.nodes.data("pos"):
+        assert all(
+            v > -1 for v in d
+        ), "only integer positions in first quadrant supported"
+        mx = max(d[1], mx)
+        my = max(d[0], my)
+    x = np.empty((my + 1, mx + 1))
+    for _, d in bd.g.nodes(data=True):
+        x[d["pos"][0], d["pos"][1]] = d["val"]
+    return x
+
+
 class G2048Env(gym.Env):
     metadata = {"render_modes": ["ansi"], "render_fps": 4}
 
@@ -37,9 +52,10 @@ class G2048Env(gym.Env):
         else:
             reward = self.board.score - self.score
             self.score = self.board.score
-        if self.render_mode == "ansii":
+        if self.render_mode is not None:
+            logger.debug(f"render_mode: {self.render_mode}")
             print("\nmove {i}:")
-            print(str(self.board.arr))
+            print(self.board)
         return self._get_obs(), reward, self.board.game_over, False, self._get_info()
 
     def reset(self, seed=None):
@@ -74,7 +90,7 @@ class G2048Env(gym.Env):
         return spaces.GraphInstance(nodes, edges, edge_links)
 
 
-def main(max_moves=100):
+def main(actor="random", max_moves=100):
     """Play the game in human mode. Eyeball test it."""
     logger.info("START")
     done = False
@@ -83,8 +99,10 @@ def main(max_moves=100):
     game = G2048Env(g, render_mode="human")
     try:
         for i in range(max_moves):
-            # action = input(f'0, 1, 2, 3')
-            action = random.sample(range(4), 1).pop()
+            if actor == "human":
+                action = int(input(f"enter move in 0, 1, 2, 3:\n"))
+            else:
+                action = random.sample(range(4), 1).pop()
             logger.debug(f"action={action}")
             obsv, reward, done, truncated, info = game.step(action)
             sum_reward += reward

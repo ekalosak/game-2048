@@ -1,6 +1,7 @@
+import numpy as np
 import pytest
 
-from game2048.env import G2048Env, main
+from game2048.env import G2048Env, main, to_numpy
 
 
 @pytest.fixture
@@ -14,5 +15,10 @@ def test_env(env):
 
 @pytest.mark.slow
 def test_main(env):
-    env.metadata["render_fps"] = 128
+    env.metadata["render_fps"] = 256
     main()
+
+
+def test_to_numpy(bd):
+    x = to_numpy(bd)
+    assert isinstance(x, np.ndarray)

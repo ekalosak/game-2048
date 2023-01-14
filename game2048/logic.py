@@ -64,16 +64,17 @@ def init(shape=(4, 4), init_f=default_init_f) -> nx.DiGraph:
     g = nx.DiGraph()
     for y in range(shape[0]):
         for x in range(shape[1]):
-            g.add_node((y, x), val=init_f(y, x) if init_f else 0.0)
+            val = init_f(y, x)
+            g.add_node((y, x), val=val, pos=(y, x))
     for nd in g.nodes:
         if nd[0] < shape[0] - 1:
             nd_ = (nd[0] + 1, nd[1])
-            g.add_edge(nd, nd_, kind="down", pos=nd)
-            g.add_edge(nd_, nd, kind="up", pos=nd_)
+            g.add_edge(nd, nd_, kind="down")
+            g.add_edge(nd_, nd, kind="up")
         if nd[1] < shape[1] - 1:
             nd_ = (nd[0], nd[1] + 1)
-            g.add_edge(nd, nd_, kind="right", pos=nd)
-            g.add_edge(nd_, nd, kind="left", pos=nd_)
+            g.add_edge(nd, nd_, kind="right")
+            g.add_edge(nd_, nd, kind="left")
     return g
 
 

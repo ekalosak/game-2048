@@ -10,8 +10,6 @@ import networkx as nx
 import numpy as np
 from loguru import logger
 
-EPS_DEGREES = 5
-
 
 def get_opposite_move(mv):
     opposites = dict(
@@ -29,6 +27,8 @@ class Board:
         self.prs = {2: 0.5, 4: 0.5}
         for _, _, k in g.edges(data=True):
             assert "kind" in k, "You need to initialize kind attr on graph"
+        for _, k in g.nodes(data=True):
+            assert "val" in k, "You need to initialize val attr on graph"
             assert "pos" in k, "You need to initialize pos attr on graph"
         g = nx.convert_node_labels_to_integers(g)
         self.g = nx.MultiDiGraph(g)
